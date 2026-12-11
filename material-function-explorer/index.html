@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAW Results Summary · Material Function Explorer</title>
+<meta name="description" content="Four RAW bio-based production systems ranked against baseline construction products across 29 function variants and every EF 3.1 impact category, with uncertainty and sensitivity results.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!--
+  RAW results summary (component 5 of the material function explorer).
+  Reads the model's result tables directly from the repository; nothing is embedded in this file.
+  Website copy (tanyatsui.github.io/material-function-explorer/): the files it reads are in data/, under their repository paths.
+  Locally, serve this folder with any web server, e.g.  python -m http.server  (pages opened straight from disk cannot read them).
+  Files read (paths relative to the repository root) are listed in FILES below and at the bottom of the page.
+-->
+<style>
+:root{color-scheme:light;--bg:#f1f0ec;--surface:#fcfbf8;--sunk:#e7e5df;--ink:#1d1a17;--muted:#5f5a53;--line:#d6d2ca;--raw:#2e7d4f;--raw-soft:#dcefe2;--bio:#8a5a2b;--fos:#858a90;--good:#2e7d4f;--bad:#b3261e;--warn-bg:#f6e6c8;--warn:#9a5b00;
+ --m1:#2f3d5c;--m2:#6f86b3;--m3:#9aa9c8;--m4:#c9d2e3;--m5:#c09a2e;--m6:#e2c56b;--m7:#8a6a55;--m8:#b8957c;--m9:#5b4636;
+ --g0:#8c8c8c;--g1:#257de0;--g2:#f47230;--g3:#00b894;--g4:#f2a600;--g5:#6a4ce2;
+ --f-body:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;--f-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14120f;--surface:#1c1a16;--sunk:#29261f;--ink:#ece7df;--muted:#a59e93;--line:#3a352d;--raw:#6dcf93;--raw-soft:#1c3326;--bio:#c79566;--fos:#a3a8ae;--good:#6dcf93;--bad:#f0877c;--warn-bg:#3a2c14;--warn:#f0b45a;--m1:#a9b3c7;--m2:#7d93bd;--m3:#56688c;--m4:#3c4a66;--m5:#d9b44a;--m6:#8f7a35;--m7:#b08f78;--m8:#7d6352;--m9:#d6c2b3}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14120f;--surface:#1c1a16;--sunk:#29261f;--ink:#ece7df;--muted:#a59e93;--line:#3a352d;--raw:#6dcf93;--raw-soft:#1c3326;--bio:#c79566;--fos:#a3a8ae;--good:#6dcf93;--bad:#f0877c;--warn-bg:#3a2c14;--warn:#f0b45a;--m1:#a9b3c7;--m2:#7d93bd;--m3:#56688c;--m4:#3c4a66;--m5:#d9b44a;--m6:#8f7a35;--m7:#b08f78;--m8:#7d6352;--m9:#d6c2b3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-body);overflow-x:clip}
+h1,h2,h3{margin:0;text-wrap:balance}h1{font-size:30px;line-height:1.1}h2{font-size:18px}h3{font-size:13px;color:var(--muted);font-weight:600}p{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}.muted{color:var(--muted)}small{font-size:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(16px,3vw) 64px;display:flex;flex-direction:column;gap:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;flex-direction:column;gap:10px}header p{max-width:85ch;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.bar label,.ctl label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;align-self:flex-start}
+.seg button,.chip{font:inherit;border:0;background:var(--surface);color:var(--ink);padding:7px 13px;cursor:pointer;min-height:36px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--raw-soft);box-shadow:inset 0 -2px 0 var(--raw)}
+select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);min-height:36px;max-width:100%}
+.sel-now{font-size:13px;color:var(--muted);margin-left:auto}.sel-now b{color:var(--ink);font-weight:600}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--raw);outline-offset:2px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.sh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.sh p{color:var(--muted);flex:1 1 380px}
+.n{font-family:var(--f-mono);font-size:12px;color:var(--raw);border:1px solid var(--raw);border-radius:50%;min-width:24px;height:24px;padding:0 4px;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
+.src{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}.src code{font-family:var(--f-mono);font-size:11.5px;overflow-wrap:anywhere}.src b{color:var(--warn);font-weight:600}
+.scroll{overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;min-height:32px;font-size:13px}
+.chip[aria-pressed=true]{border-color:var(--raw);background:var(--raw-soft)}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.lgd i{display:inline-block;width:26px;height:12px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.ramp{width:160px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--raw) 96%,var(--sunk)),var(--sunk))}
+.div{width:160px!important;background:linear-gradient(90deg,var(--good),var(--sunk),var(--bad))}
+.headline{font-size:16px;max-width:90ch}.headline b{font-family:var(--f-mono);font-weight:500}
+.loading{font-size:13px;color:var(--muted);padding:10px 0}
+.note{font-size:12.5px;background:var(--warn-bg);color:var(--warn);padding:6px 10px;border-radius:4px;align-self:flex-start}
+.err{background:var(--warn-bg);color:var(--ink);border-radius:6px;padding:16px;font-size:15px}.err code{font-family:var(--f-mono)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.allb span{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);padding:6px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.fig svg{display:block;width:100%}
+svg text{font-family:var(--f-body);font-size:12px;fill:var(--muted)}
+.check{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+
+<header>
+  <h1>RAW results: material function explorer</h1>
+  <p>Four RAW production systems ranked against the baseline products that fulfil the same function, in 29 function variants and every EF 3.1 impact category. Read directly from the model's result tables; scenario <i>today</i> uses the RAW prototypes, scenario <i>2050</i> the scaled-up variants.</p>
+</header>
+<div class="bar">
+  <label>Scenario<span class="seg" id="scen"><button data-v="today">Today · prototype</button><button data-v="2050">2050 · scaled-up</button></span></label>
+  <label>Result<span class="seg" id="basis"><button data-v="net">Net (A–C + D + stored C)</button><button data-v="ac">A–C only</button></span></label>
+  <label for="cat">Impact category<select id="cat"></select></label>
+  <label class="check" style="flex-direction:row;font-weight:400"><input type="checkbox" id="subs"> sub-indicators in heat maps</label>
+  <span class="sel-now" id="selnow"></span>
+</div>
+<div id="fatal"></div>
+
+<details class="step" open>
+  <summary><span class="n">0</span><h2>Function screen: every function at a glance</h2></summary>
+  <p class="muted">Each row is one function variant with every RAW system in the selected scenario, deterministic values: conventional baselines on the top line, bio-based baselines on the second (ringed = lowest baseline), then the RAW systems as prototype and, at the bottom, scaled-up (both in the background of the selected scenario). Linear axis per row; dashed line = zero. <b>Select a row</b> to open the detail underneath it: every candidate with its 95 % interval and the paired comparison (select it again to close).</p>
+  <div class="lgd" id="s5lg"></div>
+  <div><div class="sh2"><span>Function variant</span><span>RAW vs baselines · <span id="s5unit"></span></span><span>Beats best baseline</span></div><div id="rows"></div></div>
+  <div class="src">Reads <code>uncertainty_{scenario}.csv</code> · <code>value</code> / <code>value_A_to_C</code> with their <code>_lower_95</code> and <code>_upper_95</code> (step 3c: 95 % interval of the paired draws, every case and every category), <code>share_beats_best_baseline</code> and <code>best_baseline</code> (every category; computed on the net only).</div>
+</details>
+
+<style>
+.hm{border-collapse:separate;border-spacing:2px;width:100%;font-size:12px}
+.hm th{font-size:11px;color:var(--muted);font-weight:600;padding:3px 2px;vertical-align:bottom}
+.hm th.vt{height:270px;padding-bottom:6px}.hm th.vt span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block;text-align:left;height:260px}
+.hm td.l{white-space:nowrap;padding:3px 8px 3px 0}
+.hc{font:11.5px var(--f-mono);border:0;width:100%;min-width:38px;border-radius:3px;padding:6px 0;cursor:pointer;color:var(--ink)}
+.hc.on{outline:2px solid var(--ink);outline-offset:1px}.hc.ref{background:transparent;color:var(--muted);cursor:default}
+.hm td.cnt{font:12px var(--f-mono);text-align:center;color:var(--muted);padding:0 6px}
+</style>
+<section class="step">
+  <div class="sh"><span class="n">1</span><h2>How RAW ranks among the baselines</h2><p>Scaled rank of the RAW product among the baselines that pass the same function (step 4b's definition): 0 = as good as the best baseline, 1 = as bad as the worst, linear between neighbours and extrapolated outside. Darker green is better. One RAW system at a time; select a cell to open it below.</p></div>
+  <p class="headline" id="h1line"></p>
+  <div class="chips" id="sysf1"></div>
+  <div class="scroll"><table class="hm" id="hm1"></table></div>
+  <div class="lgd"><span><i class="ramp"></i>scaled rank 0 (best) → 1 (worst)</span><span><b class="mono">&lt;0</b> better than every baseline</span><span><b class="mono">&gt;2</b> far beyond the worst baseline</span><span>Last column: categories in the best quarter (≤ 0.25). Hover a cell for the number of baselines and RAW ÷ best baseline.</span></div>
+  <p class="muted" style="font-size:12.5px;margin:0"><b>Reading the rank.</b> The rank places RAW between its two neighbouring baselines, not on an impact scale. Where two neighbours lie far apart, a large difference in impact shows as a small step in rank, and the reverse (land use is the clearest case). The hover gives the plain ratio, RAW ÷ best baseline, alongside.<br>
+  <b>Negative toxicity values.</b> Fibre crops in ecoinvent carry a soil heavy-metal balance: the crop takes up more metal than fertiliser and deposition bring in, so the net emission to agricultural soil is negative. A RAW product made mostly of a fibre crop can therefore score below zero in the human-toxicity and ecotoxicity categories, and so below every baseline (<b class="mono">&lt;0</b>). This is the background data, not a model error.</p>
+  <div class="src">Reads <code>04_results/tables/uncertainty_{scenario}.csv</code>: <code>value</code> (net) or <code>value_A_to_C</code>, deterministic. Scaled rank computed in the page with <code>scaled_rank()</code> of <code>03_model/4_sensitivity_analysis/4b_run_sensitivity.py</code>.</div>
+</section>
+
+<section class="step">
+  <div class="sh"><span class="n">2</span><h2>Burden shifting</h2><p>Does a good result in one category come at a cost in another? Green = RAW better, red = worse. The red cells are where the burden shifts.</p></div>
+  <div class="chips"><span class="seg" id="bmode"><button data-v="median">RAW vs median baseline</button><button data-v="climate">Rank vs RAW's own climate rank</button></span></div>
+  <p class="muted" id="bnote"></p>
+  <div class="chips" id="sysf2"></div>
+  <div class="scroll"><table class="hm" id="hm2"></table></div>
+  <div class="lgd"><span><i class="div"></i><span id="blg"></span></span><span>Last column: number of red categories.</span></div>
+  <div class="src">Same data as step 1.</div>
+</section>
+
+<style>
+.lv{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 64px 52px;gap:10px;align-items:center;font-size:13px;padding:3px 0}
+.lv .tr{height:14px;background:var(--sunk);border-radius:2px;position:relative}.lv .tr i{position:absolute;top:0;bottom:0;border-radius:2px}
+.lv .v{font:12px var(--f-mono);text-align:right}.lv.hd{font-size:11.5px;color:var(--muted)}
+.bd{border:1px solid var(--line);border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:6px}
+</style>
+<section class="step">
+  <div class="sh"><span class="n">3a</span><h2>Sensitivity: <span id="t3a"></span></h2><p>Distribution of the RAW product's scaled rank over the draws when one lever group is secured at its improved end and the others stay free (the figures of step 4d, made interactive). Show or hide groups; select a distribution to break it into its levers (“all paths open” lists every lever).</p></div>
+  <div class="ctl"><label for="fn3">Function<select id="fn3"></select></label><label for="sy3">RAW system<select id="sy3"></select></label><label for="cat3a">Impact category<select id="cat3a"></select></label><label for="ax3a">Axis<select id="ax3a" class="axsel"><option value="rank">scaled rank among the baselines</option><option value="value">impact per functional unit</option></select></label><label class="allb" hidden><span><input type="checkbox" class="allbx"> show every baseline</span></label></div>
+  <div class="chips" id="gchips"></div>
+  <span class="note" id="n3a" hidden></span>
+  <div class="fig" id="ridgewrap"><svg id="ridge" role="img" aria-label="Distributions of RAW scaled rank per secured lever group"></svg></div>
+  <div class="bd" id="brk"></div>
+  <div class="src">Reads <code>01_data/02_processed/sensitivity_analysis/4b_binned_{scenario}/index.json</code> and the category's JSON in that folder (histograms of the draws, 100 bins between the 0.5 and 99.5 % quantiles of the pooled draws, for the scaled rank and the impact per functional unit; git-ignored, made by 4b). Before that run exists it falls back to <code>4b_sensitivity_draws_{scenario}.csv</code> (climate change only; about 53 MB). Also <code>4b_baselines_{scenario}.csv</code> (<code>value</code> and <code>scaled_rank</code> of the baselines) and <code>04_results/tables/sensitivity_{scenario}.csv</code> (<code>level = lever</code>: <code>median_shift</code>, <code>area</code>). The lever space starts from the prototype in both scenarios.</div>
+</section>
+
+<style>
+.mx{border-collapse:separate;border-spacing:3px;font-size:12.5px;width:100%;min-width:640px}
+.mx th{font-weight:600;color:var(--muted);font-size:11.5px;text-align:center;padding:4px;vertical-align:bottom}
+.mx th span{font:400 11px var(--f-mono);display:block}
+.mx th:first-child,.mx td.l{text-align:left;white-space:nowrap}
+.mx .cell{font:12px var(--f-mono);width:100%;border:0;border-radius:3px;padding:7px 4px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;background:var(--sunk)}
+.mx .cell small{font:10.5px var(--f-body);color:inherit;opacity:.8}
+.mx .cell.none{color:var(--muted)}.mx .cell.sel{outline:2px solid var(--ink);outline-offset:1px}
+.readout{padding:12px 14px;border-radius:4px;background:var(--raw-soft);font-size:14px}.readout b{font-family:var(--f-mono);font-weight:500}
+</style>
+<section class="step">
+  <div class="sh"><span class="n">3b</span><h2>Which material properties to work on: <span id="t3b"></span></h2><p>For material partners: where the RAW product lands when one material property is secured at its improved value, all other levers free. Select a cell to see it against the baselines.</p></div>
+  <div class="ctl"><label for="sy3b">RAW system<select id="sy3b"></select></label><label for="cat3b">Impact category<select id="cat3b"></select></label></div>
+  <p style="margin:0;font-size:14px">Each cell answers: <b>how far does RAW's median rank move if this property is secured at its improved value?</b> Negative = better (towards the best baseline). Small text: median rank with every lever open → with this property secured. Darker = the distributions overlap less (area).</p>
+  <div id="mxwrap" class="scroll"><table class="mx" id="mx"></table></div>
+  <div class="lgd"><span>Cell = shift in median scaled rank; small text = open → secured, and how much the distribution moves (area: none, small, medium, large).</span><span><i style="background:var(--sunk)"></i>no effect</span><span><i style="background:color-mix(in srgb,var(--raw) 80%,var(--sunk))"></i>large effect</span><span>Header: prototype → improved value (sensitivity_ranges).</span></div>
+  <div class="ctl"><label for="lev3b">Property<select id="lev3b"></select></label><label for="ax3b">Axis<select id="ax3b" class="axsel"><option value="rank">scaled rank among the baselines</option><option value="value">impact per functional unit</option></select></label><label class="allb" hidden><span><input type="checkbox" class="allbx"> show every baseline</span></label><label for="tgt">Target<select id="tgt"><option value="0.5">better than the median baseline</option><option value="0.25" selected>in the best quarter</option><option value="0">as good as the best baseline</option></select></label></div>
+  <div class="readout" id="readout"></div>
+  <div class="fig"><svg id="track" role="img" aria-label="Scaled rank of the prototype, all paths open, property secured and all secured, against the baselines"></svg></div>
+  <div class="src">Reads <code>04_results/tables/sensitivity_{scenario}.csv</code> (<code>group = material performance</code>, <code>level = lever</code>: <code>median_secured</code>, <code>median_shift</code>, <code>area</code>, <code>prototype</code>, <code>median_all_paths_open</code>, <code>all_secured</code>), <code>01_data/01_raw/sensitivity/sensitivity_ranges.csv</code> (the material-performance levers, plus design levers that set a material property, such as the knit pattern) and <code>4b_baselines_{scenario}.csv</code>. On the impact axis the medians are turned back into impacts with the baselines' values (the inverse of the scaled rank). <b>A full property sweep</b> (rank along the whole range of a property) needs a new model output: a one-at-a-time run of each material-performance lever across its range.</div>
+</section>
+
+<style>
+.mr{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 72px 72px 72px 72px;gap:10px;align-items:center;font-size:13px;padding:3px 0}
+.mr.hd{font-size:11.5px;color:var(--muted)}.mr.raw{font-weight:600}
+.mt{position:relative;height:18px;background:var(--sunk);border-radius:2px}.mt i{position:absolute;top:0;bottom:0;border-right:1px solid var(--surface)}
+.mt .z{position:absolute;top:-3px;bottom:-3px;border-left:1.5px solid var(--ink)}
+.mr .v{font:12px var(--f-mono);text-align:right}
+@media (max-width:700px){.mr{grid-template-columns:minmax(0,1fr) 64px 64px 64px 64px}.mr .mt{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="step">
+  <div class="sh"><span class="n">4</span><h2>Where the impact sits: <span id="t4"></span></h2><p>Modules A–C per functional unit for every product in the selected function, negative contributions to the left of zero. Module D and stored biogenic carbon are outside A–C and shown as their own columns; net = A–C + D + stored carbon.</p></div>
+  <div id="mods" class="loading">Loading…</div>
+  <div class="lgd" id="mlg"></div>
+  <div class="src">Reads <code>01_data/02_processed/function_material_map/2b_function_impacts_by_module_{scenario}.csv</code> (about 15 MB, git-ignored, made by 2b) and <code>uncertainty_{scenario}.csv</code> (<code>value_A_to_C</code>, <code>value_D</code>, <code>value_stored_carbon</code>, <code>value</code>).</div>
+</section>
+
+<style>
+details.step>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:baseline}
+details.step>summary::-webkit-details-marker{display:none}
+details.step>summary::after{content:'Show';margin-left:auto;font-size:13px;color:var(--raw);border:1px solid var(--raw);border-radius:4px;padding:3px 10px}
+details.step[open]>summary::after{content:'Hide'}
+.ov{border-collapse:separate;border-spacing:3px;width:100%;min-width:640px;font-size:13px}
+.ov th{font-size:11.5px;color:var(--muted);font-weight:600;padding:3px 4px;text-align:center}
+.ov th.l,.ov td.l{text-align:left;white-space:nowrap;padding-right:10px}
+.ov .c{font:12px var(--f-mono);width:100%;border:0;border-radius:3px;padding:7px 2px;cursor:pointer;color:var(--ink)}
+.ov .c.na{background:transparent;color:var(--line);cursor:default;display:block;text-align:center}.ov .c.on{outline:2px solid var(--ink);outline-offset:1px}
+.sh2,.srow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2.2fr) minmax(0,.8fr);gap:16px;align-items:center}
+.sh2{font-size:12px;color:var(--muted);padding:0 10px 4px}
+.srow{padding:9px 10px;border-top:1px solid var(--line);cursor:pointer;border-radius:4px}.srow:hover{background:var(--sunk)}
+.srow.on{background:var(--raw-soft);box-shadow:inset 3px 0 0 var(--raw)}
+.nm{display:flex;flex-direction:column}.nm b{font-weight:600}
+.strip{position:relative}.strip .ax0{position:absolute;left:0;right:0;top:14px;border-top:1px solid var(--line)}.strip .zero{position:absolute;top:4px;bottom:14px;border-left:1px dashed var(--muted)}
+.dot{position:absolute;top:14px;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);border:1.5px solid var(--surface)}
+.dot.bio{background:var(--bio)}.dot.fos{background:var(--fos);border-radius:2px}.dot.best{box-shadow:0 0 0 2px var(--ink)}
+.rng{position:absolute;height:3px;background:var(--raw);opacity:.5;transform:translateY(-50%)}
+.mk{position:absolute;width:11px;height:11px;transform:translate(-50%,-50%);background:var(--raw);border:1.5px solid var(--surface)}
+.mk.biopol{transform:translate(-50%,-50%) rotate(45deg)}.mk.cfw{clip-path:polygon(50% 0,100% 100%,0 100%);border:0;width:13px;height:12px}.mk.knit{border-radius:50%}
+.lgm{display:inline-block;width:11px;height:11px;background:var(--raw);vertical-align:middle;margin-right:5px}
+.tick{position:absolute;bottom:-4px;font:10.5px var(--f-mono);color:var(--muted)}
+.sc{font:12.5px var(--f-mono);display:flex;flex-direction:column}
+.lanes{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px}.ln{position:relative;height:72px}.ln span{position:absolute;right:0;transform:translateY(-50%);font-size:10.5px;color:var(--muted)}
+.lanes .strip .zero{top:2px;bottom:10px}.caret{color:var(--muted);font-weight:400}
+.srow.open{border-radius:4px 4px 0 0}
+.fd{margin:0 0 10px;padding:14px 12px 10px;border-top:0;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.fd h3{margin:0 0 2px;font-size:15px}.fd .fdtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.fdr,.fdax{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) 190px 200px;gap:12px;align-items:center}
+.fdr{padding:3px 0;border-top:1px solid var(--sunk);font-size:12.5px}.fdr.raw .fdn{font-weight:600}
+.fdn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fds{position:relative;height:18px}.fdi{position:absolute;top:50%;height:3px;transform:translateY(-50%);opacity:.6;border-radius:2px}
+.fds .dot,.fds .mk{top:50%}.fds .grid{position:absolute;top:0;bottom:0;border-left:1px solid var(--sunk)}.fds .z{position:absolute;top:0;bottom:0;border-left:1px dashed var(--muted)}
+.fdv{font:12px var(--f-mono)}.fdv small{color:var(--muted)}.fdb{font-size:12px}
+.fdax .fds{height:16px}.fdax .tk{position:absolute;transform:translateX(-50%);font:10.5px var(--f-mono);color:var(--muted);white-space:nowrap}
+@media (max-width:760px){.sh2{display:none}.srow{grid-template-columns:minmax(0,1fr)}.fdr,.fdax{grid-template-columns:110px minmax(0,1fr)}.fdv,.fdb{display:none}}
+</style>
+<details class="step">
+  <summary><span class="n">5a</span><h2>Extra: where does RAW beat the best baseline?</h2></summary>
+  <p class="muted">Share of the paired draws in which the RAW product's net is lower than that of the best baseline (lowest deterministic net), climate change, for the selected scenario.</p>
+  <div class="scroll"><table class="ov" id="ov"></table></div>
+  <div class="src">Reads <code>uncertainty_{scenario}.csv</code> · <code>share_beats_best_baseline</code>, <code>best_baseline</code> (step 3c, on the net). Shown here for climate change; step 3c writes them for every category, and section 0 shows the selected one.</div>
+</details>
+<details class="step">
+  <summary><span class="n">5c</span><h2>Extra: which RAW system fits each function? <span class="muted" style="font-weight:400" id="t5c"></span></h2></summary>
+  <p class="muted">Scaled rank of each RAW system per function in the selected category and scenario; the outlined cell is the best fit.</p>
+  <div class="scroll"><table class="ov" id="fit"></table></div>
+</details>
+
+<section class="step">
+  <h3>Data read by this page</h3>
+  <div class="src" style="border:0;padding:0" id="files"></div>
+</section>
+</div>
+
+<script>
+{
+/* ---------- files (relative to the repository root) ---------- */
+const ROOT='data/';   /* website copy: the model files sit in data/ with their repository paths */
+const FILES={
+  unc:sc=>`04_results/tables/uncertainty_${sc}.csv`,
+  sens:sc=>`04_results/tables/sensitivity_${sc}.csv`,
+  base4b:sc=>`01_data/02_processed/sensitivity_analysis/4b_baselines_${sc}.csv`,
+  draws:sc=>`01_data/02_processed/sensitivity_analysis/4b_sensitivity_draws_${sc}.csv`,
+  binIdx:sc=>`01_data/02_processed/sensitivity_analysis/4b_binned_${sc}/index.json`,
+  binCat:x=>{const [sc,f]=x.split('|');return `01_data/02_processed/sensitivity_analysis/4b_binned_${sc}/${f}`},
+  mods:sc=>`01_data/02_processed/function_material_map/2b_function_impacts_by_module_${sc}.csv`,
+  units:()=>`01_data/02_processed/function_material_map/2b_function_impacts_total_A_to_C_today.csv`,
+  functions:()=>`01_data/01_raw/function_material_map/functions.csv`,
+  materials:()=>`01_data/01_raw/function_material_map/materials.csv`,
+  ranges:()=>`01_data/01_raw/sensitivity/sensitivity_ranges.csv`};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>{if(v==null||isNaN(v))return '–';const a=Math.abs(v);return a===0?'0':a>=1e4||a<1e-3?v.toExponential(1):a>=100?v.toFixed(0):a>=10?v.toFixed(1):a>=1?v.toFixed(2):v.toPrecision(2)};
+const pct=x=>Math.round(x*100)+' %';
+const fr=r=>r==null||isNaN(r)?'–':r<0?'<0':r>2?'>2':r.toFixed(2).replace(/^0/,'');
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+
+/* ---------- CSV ---------- */
+function parseLine(line){const out=[];let f='',q=false;for(let i=0;i<line.length;i++){const c=line[i];
+  if(q){if(c==='"'){if(line[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){out.push(f);f=''}else f+=c}
+  out.push(f);return out}
+function parseCSV(text){if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);const L=text.split(/\r?\n/),rows=[];
+  for(let i=0;i<L.length;i++){let l=L[i];if(!l)continue;if(l.indexOf('"')<0){rows.push(l.split(','));continue}
+    while(((l.match(/"/g)||[]).length%2)&&i<L.length-1)l+='\n'+L[++i];rows.push(parseLine(l))}
+  const head=rows.shift();return {head,rows,col:n=>head.indexOf(n)}}
+const META={};
+const cache={};
+function load(key,sc,onProg){const path=FILES[key](sc),k=path;if(cache[k])return cache[k];
+  cache[k]=fetch(ROOT+path).then(async res=>{if(!res.ok)throw new Error(`${path}: HTTP ${res.status}`);
+    META[path]={modified:res.headers.get('Last-Modified'),size:+res.headers.get('Content-Length')||0};
+    if(!onProg||!res.body)return res.text();
+    const rd=res.body.getReader(),chunks=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;onProg(got)}
+    META[path].size=got;return new TextDecoder().decode(await new Blob(chunks).arrayBuffer())}).then(t=>{renderFiles();return t});
+  return cache[k]}
+const num=x=>x===''||x==null?NaN:+x;
+
+/* ---------- model data, per scenario ---------- */
+const D={fn:[],fnById:{},mat:{},units:{},ranges:{},cats:[]};const S={};
+const SYS=[['biopol','3D-printed biopolymer','Biopolymer'],['timber','Reclaimed timber, CNC','Timber'],['cfw','Coreless filament winding','CFW'],['knit','Knitted hemp membrane','Knit']];
+const SYSN=Object.fromEntries(SYS.map(s=>[s[0],s[1]])),SYSH=Object.fromEntries(SYS.map(s=>[s[0],s[2]]));
+const CC='climate change';
+const GROUPS=[['design','--g1'],['material performance','--g2'],['manufacturing','--g3'],['circularity','--g4'],['location','--g5']];
+const GCOL=Object.fromEntries(GROUPS);
+const isSub=c=>c.startsWith(CC+':')||c.includes(', ');
+
+async function loadStatic(){const [fx,mx,ux,rx]=await Promise.all(['functions','materials','units','ranges'].map(k=>load(k).then(parseCSV)));
+  const fi=n=>fx.col(n);fx.rows.forEach(r=>{const name=r[fi('name')],[base,use]=name.split(' · ');const f={id:r[fi('function_id')],code:r[fi('base_function_id')],name,base,use:use||'',fu:r[fi('functional_unit')],life:r[fi('required_service_life_yr')]};D.fn.push(f);D.fnById[f.id]=f});
+  const mi=n=>mx.col(n);mx.rows.forEach(r=>{const cid=r[mi('lci_file')].replace(/\.xlsx$/,'');if(cid&&!D.mat[cid])D.mat[cid]={name:r[mi('name')],kind:r[mi('kind')]}});
+  ux.head.forEach(h=>{const m=h.match(/^(.*) \[(.*)\]$/);if(m)D.units[m[1]]=m[2]});
+  /* material-performance levers, plus design levers that set a material property (the knit pattern: density and strength, settings.PROPERTY_DESIGN_LEVERS) */
+  const ri=n=>rx.col(n);rx.rows.forEach(r=>{const c=r[ri('case')],lev=r[ri('lever')],grp=r[ri('group')];if(grp!=='material performance'&&!r[ri('parameter')].startsWith('property_'))return;
+    const L=D.ranges[c]=D.ranges[c]||[];let e=L.find(x=>x.lever===lev);if(!e){e={lever:lev,group:grp,items:[]};L.push(e)}
+    e.items.push({proto:num(r[ri('prototype')]),imp:num(r[ri('improved')]),unit:r[ri('unit')]});
+    e.txt=e.items.map(i=>`${fmt(i.proto)} → ${fmt(i.imp)}${i.unit&&i.unit!=='-'?' '+i.unit:''}`).join('; ')})}
+
+async function loadUnc(sc){if(S[sc]?.U)return;const t=parseCSV(await load('unc',sc));const c=n=>t.col(n);const U=new Map(),base={},raws={};const cats=new Set();
+  t.rows.forEach(r=>{const o={fn:r[c('function_id')],cid:r[c('case_id')],group:r[c('group')],cat:r[c('impact_category')],net:num(r[c('value')]),netLo:num(r[c('value_lower_95')]),netHi:num(r[c('value_upper_95')]),
+    ac:num(r[c('value_A_to_C')]),acLo:num(r[c('value_A_to_C_lower_95')]),acHi:num(r[c('value_A_to_C_upper_95')]),D:num(r[c('value_D')]),stored:num(r[c('value_stored_carbon')]),best:r[c('best_baseline')],share:num(r[c('share_beats_best_baseline')])};
+    U.set(o.fn+'|'+o.cid+'|'+o.cat,o);cats.add(o.cat);
+    if(o.group==='baseline'){(base[o.fn]=base[o.fn]||new Set()).add(o.cid)}else{(raws[o.fn]=raws[o.fn]||new Set()).add(o.cid.replace(/^raw_/,'').replace(/_scaled_up$/,''))}});
+  S[sc]={...S[sc],U,base:Object.fromEntries(Object.entries(base).map(([k,v])=>[k,[...v]])),raws:Object.fromEntries(Object.entries(raws).map(([k,v])=>[k,[...v]]))};
+  if(!D.cats.length){const all=[...cats];D.cats=all.filter(x=>x.startsWith(CC)).sort().concat(all.filter(x=>!x.startsWith(CC)).sort())}}
+async function loadSens(sc){if(S[sc]?.sens)return;const [t,b]=await Promise.all([load('sens',sc).then(parseCSV),load('base4b',sc).then(parseCSV)]);
+  const c=n=>t.col(n),G=new Map(),L=new Map();
+  t.rows.forEach(r=>{const o={fn:r[c('function_id')],cid:r[c('case_id')],cat:r[c('impact_category')],level:r[c('level')],group:r[c('group')],lever:r[c('lever')],area:num(r[c('area')]),shift:num(r[c('median_shift')]),ks:num(r[c('ks')]),
+    secured:num(r[c('median_secured')]),open:num(r[c('median_all_paths_open')]),proto:num(r[c('prototype')]),all:num(r[c('all_secured')])};
+    const k=o.fn+'|'+o.cid+'|'+o.cat;const M=o.level==='group'?G:L;if(!M.has(k))M.set(k,[]);M.get(k).push(o)});
+  const bc=n=>b.col(n),B=new Map();b.rows.forEach(r=>{const k=r[bc('function_id')]+'|'+r[bc('impact_category')];if(!B.has(k))B.set(k,[]);B.get(k).push({cid:r[bc('case_id')],value:num(r[bc('value')]),rank:num(r[bc('scaled_rank')])})});
+  S[sc].sens={G,L,B}}
+async function loadDraws(sc,prog){if(S[sc]?.draws)return;const text=await load('draws',sc,prog);
+  const L=text.split('\n'),h=L[0].replace(/^﻿/,'').split(','),fi=h.indexOf('function_id'),ci=h.indexOf('case_id'),si=h.indexOf('setting'),ri=h.indexOf('scaled_rank'),vi=h.indexOf('value'),ki=h.indexOf('impact_category');
+  const M=new Map();for(let i=1;i<L.length;i++){const l=L[i];if(!l)continue;const r=l.split(',');const k=r[fi]+'|'+r[ci]+'|'+r[si];let a=M.get(k);if(!a){a={r:[],v:[]};M.set(k,a)}a.r.push(+r[ri]);a.v.push(+r[vi]);if(i===1)S[sc].drawCat=r[ki]}
+  S[sc].draws=M}
+async function loadMods(sc){if(S[sc]?.mods)return;const t=parseCSV(await load('mods',sc));const c=n=>t.col(n),M=new Map(),order=[];
+  t.rows.forEach(r=>{const k=r[c('function_id')]+'|'+r[c('case_id')]+'|'+r[c('impact_category')],m=r[c('module')];if(!order.includes(m))order.push(m);let o=M.get(k);if(!o){o={};M.set(k,o)}o[m]=num(r[c('value')])});
+  S[sc].mods=M;S[sc].modOrder=order}
+
+/* ---------- state and accessors ---------- */
+const st={sc:'today',basis:'net',cat:CC,sys:'timber',fn:'F01-A',bm:'median',grp:null,hide:{},lever:null,subs:false,ax:'rank',allb:false,fdLog:false,fdOpen:false};
+const cidOf=(s,sc=st.sc)=>'raw_'+s+(sc==='2050'?'_scaled_up':'');
+const variant=()=>st.sc==='2050'?'scaled-up':'prototype';
+const U=()=>S[st.sc].U;
+const get=(fn,cid,cat=st.cat)=>U().get(fn+'|'+cid+'|'+cat);
+const V=o=>o?(st.basis==='net'?o.net:o.ac):NaN;
+const VLo=o=>st.basis==='net'?o.netLo:o.acLo,VHi=o=>st.basis==='net'?o.netHi:o.acHi;
+const fnOf=id=>D.fnById[id];
+const sysOf=fn=>(S[st.sc].raws[fn]||[]).slice().sort((a,b)=>SYS.findIndex(x=>x[0]===a)-SYS.findIndex(x=>x[0]===b));
+const basesOf=fn=>S[st.sc].base[fn]||[];
+const FNS=()=>D.fn.filter(f=>S[st.sc].base[f.id]);
+const catsShown=()=>D.cats.filter(c=>st.subs||!isSub(c));
+const bname=cid=>D.mat[cid]?.name||cid.replace(/^baseline_/,'').replace(/_/g,' ');
+const bshort=cid=>bname(cid).split(' (')[0];
+const isBio=cid=>D.mat[cid]?.kind==='bio';
+const unit=c=>D.units[c]||'';
+/* scaled_rank() of 4b_run_sensitivity.py: 0 = best baseline, 1 = worst; linear between neighbours; outside, the nearest gap continues */
+function scaledRank(v,vals){const b=vals.filter(x=>!isNaN(x)).sort((a,c)=>a-c),n=b.length;if(n<2||isNaN(v))return NaN;let r;
+  if(v<b[0])r=(v-b[0])/((b[1]-b[0])||1e-300);else if(v>b[n-1])r=(n-1)+(v-b[n-1])/((b[n-1]-b[n-2])||1e-300);
+  else{r=n-1;for(let i=0;i<n-1;i++)if(v<=b[i+1]){r=i+(b[i+1]===b[i]?0:(v-b[i])/(b[i+1]-b[i]));break}}return r/(n-1)}
+const bvals=(fn,cat)=>basesOf(fn).map(b=>V(get(fn,b,cat)));
+const rrank=(fn,s,cat)=>scaledRank(V(get(fn,cidOf(s),cat)),bvals(fn,cat));
+const select=(fn,sys,cat)=>{if(fn)st.fn=fn;if(sys)st.sys=sys;if(cat)st.cat=cat;if(!sysOf(st.fn).includes(st.sys))st.sys=sysOf(st.fn)[0];st.grp=null;st.lever=null;all()};
+const pickSys=k=>select(sysOf(st.fn).includes(k)?st.fn:FNS().find(f=>sysOf(f.id).includes(k)).id,k);
+
+/* ---------- top bar ---------- */
+function renderBar(){[['scen','sc'],['basis','basis'],['bmode','bm']].forEach(([id,k])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
+  $('cat').innerHTML=D.cats.map(c=>`<option value="${esc(c)}"${c===st.cat?' selected':''}>${esc(cap(c))}</option>`).join('');$('subs').checked=st.subs;
+  const f=fnOf(st.fn);$('selnow').innerHTML=`Selected: <b>${esc(f.id)} ${esc(f.base)}</b> · ${esc(f.use)} · <b>${esc(SYSH[st.sys])}</b> ${variant()} · ${esc(cap(st.cat))}`;
+  ['sysf1','sysf2'].forEach(id=>{$(id).innerHTML=`<span class="muted" style="font-size:12px">RAW system</span>`+SYS.map(([k,,l])=>`<button class="chip" data-f="${k}" aria-pressed="${st.sys===k}">${esc(l)}</button>`).join('');
+    $(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>pickSys(b.dataset.f))})}
+
+/* ---------- 1 and 2: heat maps ---------- */
+function heat(id,cellFn,countFn,extraHead){const C=catsShown(),F=FNS().filter(f=>sysOf(f.id).includes(st.sys));
+  let h=`<thead><tr><th></th>${C.map(c=>`<th class="vt"><span>${esc(cap(c))}</span></th>`).join('')}<th>${extraHead}</th></tr></thead><tbody>`;
+  F.forEach(f=>{let cnt=0;h+=`<tr><td class="l"><b>${esc(f.id)}</b> ${esc(f.base)} <span class="muted">${esc(f.use)}</span></td>`+C.map(c=>{const o=cellFn(f,c);if(o.hit)cnt++;const on=f.id===st.fn&&c===st.cat;
+      return `<td><button class="hc${on?' on':''}${o.ref?' ref':''}" data-fn="${f.id}" data-c="${esc(c)}" style="${o.ref?'':`background:${o.bg};${o.dark?'color:var(--surface)':''}`}" title="${esc(o.tip)}">${esc(o.txt)}</button></td>`}).join('')+`<td class="cnt">${countFn(cnt,C.length)}</td></tr>`});
+  $(id).innerHTML=h+'</tbody>';$(id).style.minWidth=(260+C.length*42)+'px';
+  $(id).querySelectorAll('.hc:not(.ref)').forEach(b=>b.onclick=()=>select(b.dataset.fn,null,b.dataset.c))}
+/* RAW ÷ best baseline, in plain impact terms (the rank hides how far apart the baselines are) */
+function ratioTip(fn,c){const v=V(get(fn,cidOf(st.sys),c)),B=basesOf(fn).map(b=>[b,V(get(fn,b,c))]).filter(x=>!isNaN(x[1]));if(!B.length||isNaN(v))return '';
+  const [bb,bv]=B.reduce((a,x)=>x[1]<a[1]?x:a);const head=`RAW ${fmt(v)} ${unit(c)}; best baseline (${bshort(bb)}) ${fmt(bv)}`;
+  return bv>0&&v>=0?`${head}: RAW = ${v/bv>=100?Math.round(v/bv):(v/bv).toPrecision(2)} × best baseline.`:`${head} (no ratio: a value is zero or negative).`}
+function render1(){heat('hm1',(f,c)=>{const r=rrank(f.id,st.sys,c);if(isNaN(r))return {txt:'–',bg:'var(--sunk)',tip:'no value'};const t=Math.max(0,Math.min(1,r)),a=Math.round(6+(1-t)*90);
+    return {txt:fr(r),bg:`color-mix(in srgb,var(--raw) ${a}%,var(--sunk))`,dark:a>62,hit:r<=.25,tip:`${f.id} · ${SYSH[st.sys]} ${variant()} · ${c}: scaled rank ${r.toFixed(3)} among ${basesOf(f.id).length} baselines. ${ratioTip(f.id,c)}`}},(n,m)=>`${n}/${m}`,'≤ 0.25 in');
+  const F=FNS().filter(f=>sysOf(f.id).includes(st.sys)),cc=F.map(f=>rrank(f.id,st.sys,CC));
+  $('h1line').innerHTML=`${esc(SYSN[st.sys])}, ${variant()} (${st.sc}), climate change (${st.basis==='net'?'net':'A–C'}): in the best quarter of the baselines in <b>${cc.filter(r=>r<=.25).length} of ${F.length}</b> function variants, better than every baseline in <b>${cc.filter(r=>r<0).length}</b>, worse than every baseline in <b>${cc.filter(r=>r>1).length}</b>.`}
+function render2(){const med=b=>{const s=b.filter(x=>!isNaN(x)).sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+  if(st.bm==='median'){$('bnote').textContent='Cell = (RAW − median baseline) ÷ |median baseline|: −50 % = half the median baseline’s impact, +100 % = twice it. Colour saturates at ±1000 %.';$('blg').textContent='better · same · worse than the median baseline';
+    heat('hm2',(f,c)=>{const v=V(get(f.id,cidOf(st.sys),c)),m=med(bvals(f.id,c)),d=(v-m)/Math.abs(m);if(!isFinite(d))return {txt:'–',bg:'var(--sunk)',tip:'median baseline is zero or missing'};
+      const a=Math.round(Math.min(1,Math.log10(1+Math.abs(d))/Math.log10(11))*85);
+      return {txt:(Math.abs(d)>=10?(d>0?'>+999':'<−999'):(d>0?'+':'−')+Math.abs(Math.round(d*100)))+'%',bg:`color-mix(in srgb,var(${d<0?'--good':'--bad'}) ${a}%,var(--sunk))`,dark:a>60,hit:d>0,tip:`${f.id} · ${c}: RAW ${fmt(v)}, median baseline ${fmt(m)} ${unit(c)}`}},n=>n?`<span style="color:var(--bad)">${n}</span>`:'0','worse in')}
+  else{$('bnote').textContent='Cell = scaled rank in that category minus scaled rank in climate change. Red = RAW ranks worse here than on climate, the shift a climate-only story would hide. Shown capped at ±1: beyond that RAW sits outside the baselines in one of the two categories, and the rank there is stretched by the gap between the two outermost baselines, so the size means little. >+1 = from among (or better than) the baselines on climate to worse than all of them here; <−1 the reverse. Hover for the two ranks.';$('blg').textContent='ranks better than on climate · same · ranks worse';
+    heat('hm2',(f,c)=>{const rc=rrank(f.id,st.sys,CC);if(c===CC)return {ref:1,txt:fr(rc),tip:'Reference: scaled rank in climate change'};
+      const rk=rrank(f.id,st.sys,c),d=rk-rc;if(isNaN(d))return {txt:'–',bg:'var(--sunk)',tip:''};const a=Math.round(Math.min(1,Math.abs(d))*85);
+      const where=r=>r<0?'better than every baseline':r>1?'worse than every baseline':'among the baselines';
+      return {txt:d>1?'>+1':d<-1?'<−1':(d>0?'+':'−')+Math.abs(d).toFixed(2).replace(/^0/,''),bg:`color-mix(in srgb,var(${d<0?'--good':'--bad'}) ${a}%,var(--sunk))`,dark:a>60,hit:d>.25,
+        tip:`${f.id} · ${c}: rank ${rk.toFixed(2)} (${where(rk)}) vs ${rc.toFixed(2)} on climate change (${where(rc)}): ${d>0?'+':''}${d.toFixed(2)}`}},n=>n?`<span style="color:var(--bad)">${n}</span>`:'0','> +0.25 in')}}
+
+/* ---------- 3a: ridgeline from the binned 4b draws ---------- */
+const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const DISTS=['all paths open'].concat(GROUPS.map(g=>g[0]+' secured'));
+/* same bins as write_binned() of 4b_run_sensitivity.py: 100 bins between the 0.5 and 99.5 % quantiles of the pooled draws */
+function binDraws(arrs){const pool=Object.values(arrs).flat().filter(x=>isFinite(x)).sort((a,b)=>a-b);if(!pool.length)return null;
+  const q=p=>{const i=p*(pool.length-1),j=Math.floor(i);return pool[j]+(pool[Math.min(j+1,pool.length-1)]-pool[j])*(i-j)};let lo=q(.005),hi=q(.995);
+  if(!(hi>lo)){lo-=.5*Math.max(Math.abs(lo),1e-12);hi+=.5*Math.max(Math.abs(hi),1e-12)}
+  const nb=100,w=(hi-lo)/nb,D={};
+  for(const [k,a] of Object.entries(arrs)){const c=new Array(nb).fill(0);let b=0,ab=0;a.forEach(x=>{if(x<lo)b++;else if(x>hi)ab++;else c[Math.min(nb-1,Math.floor((x-lo)/w))]++});D[k]={counts:c,median:median(a),below:b/a.length,above:ab/a.length}}
+  return {lo,hi,distributions:D}}
+function rowFromDraws(sc,fn,cid){const DR=S[sc].draws,out={};
+  for(const [q,k] of [['scaled_rank','r'],['value','v']]){const arrs={};DISTS.forEach(d=>{const a=DR.get(fn+'|'+cid+'|'+d);if(a&&a[k].length)arrs[d]=a[k]});const b=binDraws(arrs);if(!b)return null;
+    b.points={prototype:DR.get(fn+'|'+cid+'|prototype')?.[k][0],'all secured':DR.get(fn+'|'+cid+'|all secured')?.[k][0]};out[q]=b}
+  return out}
+/* the binned JSON of 4b for this category; before the first run that writes it, the old draws CSV (climate change only) */
+async function getBins(sc,cat,prog){const B=S[sc].bins=S[sc].bins||{};if(cat in B)return B[cat];
+  let idx=null;try{idx=JSON.parse(await load('binIdx',sc))}catch(e){}
+  if(idx&&idx[cat]){const j=JSON.parse(await load('binCat',sc+'|'+idx[cat]));const M=new Map();j.rows.forEach(r=>M.set(r.function_id+'|'+r.case_id,r));return B[cat]={M,n:j.n_draws,src:'binned'}}
+  if(cat===CC){await loadDraws(sc,prog);return B[cat]={M:new Map(),src:'draws'}}
+  return B[cat]=null}
+function binRow(sc,bins,fn,cid){const k=fn+'|'+cid;if(!bins.M.has(k)&&bins.src==='draws')bins.M.set(k,rowFromDraws(sc,fn,cid));return bins.M.get(k)}
+function smooth(c,s=1.5){const n=c.length,r=Math.ceil(3*s),k=[];for(let i=-r;i<=r;i++)k.push(Math.exp(-.5*(i/s)**2));const ks=k.reduce((a,b)=>a+b,0);
+  return c.map((_,i)=>{let t=0;for(let j=-r;j<=r;j++){const m=i+j;if(m>=0&&m<n)t+=c[m]*k[j+r]}return t/ks})}
+function ticks(a,b,n=6){const rough=(b-a)/n,mag=Math.pow(10,Math.floor(Math.log10(rough))),r=rough/mag,step=(r<1.5?1:r<3?2:r<7?5:10)*mag,out=[];
+  for(let t=Math.ceil(a/step)*step;t<=b+step*1e-9;t+=step)out.push(Math.abs(t)<step*1e-9?0:t);return out}
+/* inverse of scaledRank(): a scaled rank back to an impact, with the same baselines (sorted values) */
+function invRank(r,b){const n=b.length;if(n<2||isNaN(r))return NaN;const R=r*(n-1);
+  if(R<=0)return b[0]+R*(b[1]-b[0]);if(R>=n-1)return b[n-1]+(R-(n-1))*(b[n-1]-b[n-2]);const i=Math.floor(R);return b[i]+(R-i)*(b[i+1]-b[i])}
+/* x range on the impact axis: the RAW values plus the neighbouring baselines (or every baseline) */
+function valueRange(vs,BL){let a=Math.min(...vs),b=Math.max(...vs);const bv=BL.map(x=>x.value).filter(isFinite);
+  if(st.allb&&bv.length){a=Math.min(a,...bv);b=Math.max(b,...bv)}else{const lo=bv.filter(v=>v<=a),hi=bv.filter(v=>v>=b);if(lo.length)a=Math.max(...lo);if(hi.length)b=Math.min(...hi)}
+  const p=(b-a)*.05||Math.abs(a)*.1||1;return [a-p,b+p]}
+const axLabel=cat=>st.ax==='value'?`${cap(cat)}, ${unit(cat)} per functional unit (net)`:'scaled rank among the baselines (0 = best baseline, 1 = worst)';
+const sensFns=cat=>{const G=S[st.sc].sens.G,out=new Set();for(const k of G.keys()){const [f,c,ct]=k.split('|');if(ct===cat)out.add(f+'|'+c)}return out};
+async function render3a(){const sc=st.sc,cat=st.cat;
+  $('cat3a').innerHTML=D.cats.map(c=>`<option value="${esc(c)}"${c===cat?' selected':''}>${esc(cap(c))}</option>`).join('');
+  if(!S[sc].sens||!(S[sc].bins&&cat in S[sc].bins)){$('ridge').innerHTML='';$('brk').innerHTML=`<div class="loading" id="dl">Loading the 4b results…</div>`;
+    try{await loadSens(sc);await getBins(sc,cat,b=>{const e=$('dl');if(e)e.textContent=`Loading the 4b draws… ${(b/1e6).toFixed(0)} MB`})}catch(e){$('brk').innerHTML=`<div class="note">Could not read the 4b results: ${esc(e.message)}. They are git-ignored; run 4b to make them.</div>`;return}
+    if(sc!==st.sc||cat!==st.cat)return}
+  const bins=S[sc].bins[cat],SE=S[sc].sens,avail=sensFns(cat),f=fnOf(st.fn),cases=sysOf(f.id).filter(x=>avail.has(f.id+'|raw_'+x));
+  $('fn3').innerHTML=FNS().filter(x=>sysOf(x.id).some(y=>avail.has(x.id+'|raw_'+y))).map(x=>`<option value="${x.id}"${x.id===f.id?' selected':''}>${esc(x.id+' '+x.base+' · '+x.use)}</option>`).join('');
+  $('sy3').innerHTML=cases.map(x=>`<option value="${x}"${x===st.sys?' selected':''}>${esc(SYSN[x])}</option>`).join('');
+  const s=st.sys,cid='raw_'+s;$('t3a').textContent=`${f.id} ${f.base} · ${f.use} · ${SYSN[s]} · ${sc}`;
+  if(!avail.has(f.id+'|'+cid)){$('n3a').hidden=true;$('ridge').innerHTML='';$('gchips').innerHTML='';$('brk').innerHTML=`<p class="muted">Step 4b has no analysis for ${esc(SYSN[s])} in ${esc(f.id)}.</p>`;return}
+  const gr=SE.G.get(f.id+'|'+cid+'|'+cat)||[],lv=SE.L.get(f.id+'|'+cid+'|'+cat)||[],o=gr[0];
+  const row=bins?binRow(sc,bins,f.id,cid):null,Q=row?.[st.ax==='value'?'value':'scaled_rank'];
+  const n3=$('n3a');n3.hidden=!!Q;if(!Q)n3.textContent=`The 4b run on file keeps its draws for climate change only, so the distributions for ${cat} are not there yet. Run 4b again (03_model/run_all.sh, which writes 4b_binned_${sc}/). The lever breakdown below is complete.`;
+  if(!Q){$('ridge').innerHTML='';$('gchips').innerHTML='';$('ridge').style.height='0px'}
+  else{
+  const set=[{key:'all paths open',gk:'__all',col:'--g0'}].concat(GROUPS.map(([g,col])=>({key:g+' secured',gk:g,group:g,col,m:gr.find(x=>x.group===g)}))).filter(x=>Q.distributions[x.key]);
+  const proto=Q.points.prototype,allSec=Q.points['all secured'];
+  if(!st.grp||(st.grp!=='__all'&&!set.some(x=>x.group===st.grp)))st.grp=(set.slice(1).filter(x=>x.m).sort((a,c)=>c.m.area-a.m.area)[0]||set[0]).gk;
+  $('gchips').innerHTML=`<span class="muted" style="font-size:12px">Show</span>`+set.map(x=>`<button class="chip" data-k="${esc(x.key)}" aria-pressed="${!st.hide[x.key]}"><span class="sw" style="background:var(${x.col})"></span>${esc(x.key)}</button>`).join('');
+  $('gchips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st.hide[b.dataset.k]=!st.hide[b.dataset.k];render3a()});
+  const vis=set.filter(x=>!st.hide[x.key]);const svg=$('ridge'),W=Math.max(320,$('ridgewrap').clientWidth||900),narrow=W<560,L=narrow?110:210,R=narrow?20:80,T=narrow?40:120,rh=58,Hh=T+rh*(vis.length+.6)+64;
+  const isV=st.ax==='value',BL=(SE.B.get(f.id+'|'+cat)||[]).slice().sort((a,c)=>a.rank-c.rank),bx=b=>isV?b.value:b.rank;
+  let x0,x1;if(isV){[x0,x1]=valueRange([Q.lo,Q.hi,proto,allSec].filter(isFinite),BL)}else{x0=Math.min(Q.lo,allSec??0,0)-.05;x1=Math.max(Q.hi,1)+.05;if(proto<=3)x1=Math.max(x1,proto+.05)}
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),nb=Q.distributions[set[0].key].counts.length,w=(Q.hi-Q.lo)/nb;
+  const dens=vis.map(x=>{const d=Q.distributions[x.key],tot=d.counts.reduce((a,c)=>a+c,0)/Math.max(1e-9,1-d.below-d.above);return smooth(d.counts).map(c=>c/(tot*w))}),dm=Math.max(...dens.flat(),1e-300);
+  const yb=T+rh*(vis.length+.6)-6;
+  const band=isV?(BL.length?[BL[0].value,BL[BL.length-1].value]:null):[0,1];
+  let g=`<defs><clipPath id="rc"><rect x="${L}" y="0" width="${W-L-R}" height="${Hh}"/></clipPath></defs>`;
+  if(band){const a=Math.max(x0,Math.min(...band)),b=Math.min(x1,Math.max(...band));if(b>a)g+=`<rect x="${X(a)}" y="${T-6}" width="${X(b)-X(a)}" height="${yb-T+6}" fill="var(--sunk)" opacity=".7"/>`}
+  const outL=[],outR=[];
+  BL.forEach(b=>{const v=bx(b);if(v<x0){outL.push(b);return}if(v>x1){outR.push(b);return}
+    g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T-6}" y2="${yb}" stroke="var(${isBio(b.cid)?'--bio':'--fos'})" stroke-width="1.2" opacity=".85"><title>${esc(bname(b.cid))}: ${isV?fmt(b.value)+' '+esc(unit(cat)):'rank '+b.rank.toFixed(2)}</title></line>`;
+    if(!narrow)g+=`<text transform="translate(${X(v)+3},${T-10}) rotate(-45)" style="font-size:11px">${esc(bshort(b.cid))}</text>`});
+  vis.forEach((x,i)=>{const y0=T+rh*(i+1)-6,d=dens[i],sc_=rh*1.25/dm,on=x.gk===st.grp,md=Q.distributions[x.key].median;
+    const p=`M${X(Q.lo).toFixed(1)} ${y0}`+d.map((v,j)=>`L${X(Q.lo+(j+.5)*w).toFixed(1)} ${(y0-v*sc_).toFixed(1)}`).join('')+`L${X(Q.hi).toFixed(1)} ${y0}`;
+    g+=`<g class="rg" data-g="${esc(x.gk)}" style="cursor:pointer"><g clip-path="url(#rc)"><path d="${p}Z" fill="var(${x.col})" opacity="${on?.5:.28}"/><path d="${p}" fill="none" stroke="var(${x.col})" stroke-width="${on?2.6:1.6}"/>
+      <line x1="${X(md)}" x2="${X(md)}" y1="${y0-12}" y2="${y0}" stroke="var(--ink)" stroke-width="3"/></g>
+      <text x="${L-10}" y="${y0-4}" text-anchor="end" style="fill:var(--ink);font-size:${narrow?11:13}px;${on?'font-weight:700':''}">${esc(narrow?x.key.replace(' secured',''):x.key)}</text>
+      ${x.m&&!narrow?`<text x="${W-R+8}" y="${y0-4}">area ${x.m.area.toFixed(2)}</text>`:''}<rect x="0" y="${y0-rh}" width="${W}" height="${rh}" fill="transparent"><title>${esc(x.key)}: median ${isV?fmt(md)+' '+esc(unit(cat)):md.toFixed(2)}</title></rect></g>`});
+  if(isFinite(proto)){const px=proto>x1?W-R:X(proto);g+=`<line x1="${px}" x2="${px}" y1="${T-6}" y2="${yb}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${px-4}" y="${yb+14}" text-anchor="end" style="fill:var(--ink)">prototype ${proto>x1?'('+(isV?fmt(proto):proto.toFixed(2))+') →':''}</text>`}
+  if(isFinite(allSec)&&allSec>=x0&&allSec<=x1)g+=`<path d="M${X(allSec)} ${yb-8}l7 7l-7 7l-7-7z" fill="var(--ink)"/><text x="${X(allSec)+10}" y="${yb+14}" style="fill:var(--ink)">all secured</text>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${yb+20}" y2="${yb+20}" stroke="var(--line)"/>`;
+  ticks(x0,x1,narrow?4:7).forEach(t=>g+=`<text x="${X(t)}" y="${yb+36}" text-anchor="middle">${isV?fmt(t):+t.toFixed(2)}</text>`);
+  g+=`<text x="${(L+W-R)/2}" y="${yb+52}" text-anchor="middle" style="fill:var(--ink)">${esc(axLabel(cat))}</text>`;
+  const ol=b=>bname(b.cid)+' ('+(isV?fmt(b.value):b.rank.toFixed(2))+')';
+  if(outL.length)g+=`<text x="${L}" y="${yb+66}" style="font-size:11px">← ${esc(outL.map(ol).join(', '))}</text>`;
+  if(outR.length)g+=`<text x="${W-R}" y="${yb+66}" text-anchor="end" style="font-size:11px">${esc(outR.map(ol).join(', '))} →</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh+10}`);svg.style.height=(Hh+10)+'px';svg.innerHTML=g;
+  svg.querySelectorAll('.rg').forEach(e=>e.onclick=()=>{st.grp=e.dataset.g;render3a()})}
+  if(!st.grp)st.grp='__all';
+  const AL=st.grp==='__all',LV=lv.filter(l=>AL||l.group===st.grp).slice().sort((a,c)=>c.area-a.area),mx=Math.max(...LV.map(l=>Math.abs(l.shift)),1e-9);
+  $('brk').innerHTML=`<h3>Breakdown: ${AL?'every lever':esc(st.grp)+' levers'}, ordered by area <span class="muted" style="font-weight:400">· ${esc(cat)} · “all paths open” median rank ${o?o.open.toFixed(2):'–'}</span></h3>
+    <div class="lv hd"><span>Lever</span><span>Median shift in scaled rank when secured (bar centred on zero)</span><span class="v">shift</span><span class="v">area</span></div>`+
+    LV.map(l=>{const w=Math.abs(l.shift)/mx*50;return `<div class="lv"><span>${esc(l.lever)}${AL?`<br><small class="muted">${esc(l.group)}</small>`:''}</span><span class="tr"><i style="${l.shift<0?`right:50%;width:${w}%`:`left:50%;width:${w}%`};background:var(${GCOL[l.group]||'--g0'})"></i><i style="left:50%;width:1px;background:var(--ink)"></i></span><span class="v">${l.shift.toFixed(3)}</span><span class="v">${l.area.toFixed(2)}</span></div>`}).join('')+
+    `<small class="muted">Shift in scaled-rank units on either axis (negative = better). Area: 0 = securing the lever changes nothing, 1 = no overlap with “all paths open” (step 4b, sensitivity_measures.py).</small>`}
+
+/* ---------- 3b: material properties ---------- */
+const areaWord=a=>a<.05?'none':a<.2?'small':a<.5?'medium':'large';
+const f2=r=>r==null||isNaN(r)?'–':r.toFixed(2);
+async function render3b(){const sc=st.sc;if(!S[sc].sens){$('mx').innerHTML='<tr><td class="loading">Loading sensitivity tables…</td></tr>';await loadSens(sc);if(sc!==st.sc)return}
+  const s=st.sys,cid='raw_'+s,cat=st.cat,SE=S[sc].sens,P=D.ranges[cid]||[];
+  $('sy3b').innerHTML=SYS.map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${esc(n)}</option>`).join('');
+  $('cat3b').innerHTML=D.cats.map(c=>`<option value="${esc(c)}"${c===cat?' selected':''}>${esc(cap(c))}</option>`).join('');
+  $('t3b').textContent=`${SYSH[s]}, ${cat}, ${sc}`;
+  const F=FNS().filter(f=>SE.G.has(f.id+'|'+cid+'|'+cat));
+  if(!P.length||!F.length){$('mx').innerHTML=`<tr><td class="muted" style="padding:8px">${!P.length?`${esc(SYSN[s])} has no material-property levers in sensitivity_ranges.csv.`:`No step 4b analysis for ${esc(SYSN[s])} in ${esc(cat)}.`}</td></tr>`;$('lev3b').innerHTML='';$('readout').innerHTML='';$('track').innerHTML='';$('track').style.height='0px';return}
+  const cell=(f,lev)=>(SE.L.get(f.id+'|'+cid+'|'+cat)||[]).find(l=>l.lever===lev);
+  if(!F.some(f=>f.id===st.fn)){st.fn=F[0].id}
+  if(!st.lever||!P.some(p=>p.lever===st.lever)){const L=P.map(p=>[p.lever,cell(fnOf(st.fn),p.lever)?.area||0]).sort((a,c)=>c[1]-a[1]);st.lever=L[0][0]}
+  let h=`<thead><tr><th>Function</th>${P.map(p=>`<th>${esc(p.lever)}${p.group!=='material performance'?` <small>(${esc(p.group)} lever)</small>`:''}<span>${esc(p.txt)}</span></th>`).join('')}</tr></thead><tbody>`;
+  F.forEach(f=>{h+=`<tr><td class="l">${esc(f.id)} <span class="muted">${esc(f.base)}</span></td>`+P.map(p=>{const c=cell(f,p.lever),sel=f.id===st.fn&&p.lever===st.lever?' sel':'';
+      if(!c||(c.area===0&&c.shift===0))return `<td><button class="cell none${sel}" data-fn="${f.id}" data-l="${esc(p.lever)}">—<small>no effect</small></button></td>`;
+      const a=Math.round(8+Math.min(1,c.area/.5)*80),sh=(c.shift<=0?'−':'+')+Math.abs(c.shift).toFixed(2);
+      return `<td><button class="cell${sel}" data-fn="${f.id}" data-l="${esc(p.lever)}" style="background:color-mix(in srgb,var(--raw) ${a}%,var(--sunk));${a>58?'color:var(--surface)':''}" title="${esc(f.id)} × ${esc(p.lever)}: securing it moves the median scaled rank by ${c.shift.toFixed(3)}, from ${c.open.toFixed(3)} (all paths open) to ${c.secured.toFixed(3)}; area ${c.area.toFixed(2)} (${areaWord(c.area)})">${sh}<small>${f2(c.open)} → ${f2(c.secured)} · ${areaWord(c.area)}</small></button></td>`}).join('')+'</tr>'});
+  $('mx').innerHTML=h+'</tbody>';
+  $('mx').querySelectorAll('.cell').forEach(b=>b.onclick=()=>{st.fn=b.dataset.fn;st.lever=b.dataset.l;all()});
+  $('lev3b').innerHTML=P.map(p=>`<option value="${esc(p.lever)}"${p.lever===st.lever?' selected':''}>${esc(p.lever)}</option>`).join('');
+  const f=fnOf(st.fn),c=cell(f,st.lever),g0=(SE.G.get(f.id+'|'+cid+'|'+cat)||[])[0],p=P.find(x=>x.lever===st.lever),tg=+$('tgt').value,tl=$('tgt').selectedOptions[0].textContent;
+  if(!c||!g0){$('readout').textContent='No measure for this cell.';$('track').innerHTML='';$('track').style.height='0px';return}
+  const BL=(SE.B.get(f.id+'|'+cat)||[]).slice().sort((a,b)=>a.rank-b.rank),bv=BL.map(b=>b.value).filter(isFinite).sort((a,b)=>a-b),inv=r=>invRank(r,bv),u=unit(cat);
+  const yes=v=>v<=tg+1e-12?'<b>reaches</b>':'does not reach';
+  $('readout').innerHTML=`<b style="font-family:var(--f-body);font-weight:600">${esc(f.id)} ${esc(f.base)} · ${esc(f.use)} · ${esc(cat)}:</b> securing ${esc(st.lever)} (${esc(p.txt)}) moves the median scaled rank from <b>${g0.open.toFixed(2)}</b> to <b>${c.secured.toFixed(2)}</b> (${c.shift<=0?'−':'+'}${Math.abs(c.shift).toFixed(2)}), in impact terms from <b>${fmt(inv(g0.open))}</b> to <b>${fmt(inv(c.secured))}</b> ${esc(u)} per functional unit, and ${yes(c.secured)} the target (${esc(tl)}). The prototype as measured sits at <b>${g0.proto.toFixed(2)}</b>; with every lever secured RAW reaches <b>${g0.all.toFixed(2)}</b>, which ${yes(g0.all)} it.`;
+  const svg=$('track'),W=Math.max(320,svg.parentElement.clientWidth||900),narrow=W<560,L=20,R=20,TOP=narrow?20:90,Hh=(narrow?190:230)+TOP-20,ax=Hh-60,isV=st.ax==='value';
+  const tr=v=>isV?inv(v):v,lab=v=>isV?fmt(v):v.toFixed(2);
+  const pts=[['prototype',tr(g0.proto),'--ink'],['all paths open (median)',tr(g0.open),'--g0'],[st.lever+' secured',tr(c.secured),'--g2'],['all secured',tr(g0.all),'--raw']],tgv=tr(tg);
+  let x0,x1,cut=false;
+  if(isV)[x0,x1]=valueRange(pts.map(x=>x[1]).concat([tgv]).filter(isFinite),BL);
+  else{const vs=pts.map(x=>x[1]).concat([0,1,tg]);x0=Math.min(...vs)-.08;x1=Math.max(...vs)+.08;cut=x1>3;if(cut)x1=3}
+  const X=v=>L+(Math.max(x0,Math.min(v,x1))-x0)/(x1-x0)*(W-L-R);
+  const band=isV?(bv.length?[bv[0],bv[bv.length-1]]:null):[0,1];let g='';
+  if(band){const a=Math.max(x0,band[0]),b=Math.min(x1,band[1]);if(b>a)g+=`<rect x="${X(a)}" y="${TOP}" width="${X(b)-X(a)}" height="${ax-TOP}" fill="var(--sunk)" opacity=".7"/>`}
+  BL.forEach(b=>{const v=isV?b.value:b.rank;if(v<x0||v>x1)return;g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${TOP}" y2="${ax}" stroke="var(${isBio(b.cid)?'--bio':'--fos'})" stroke-width="1.2"><title>${esc(bname(b.cid))}: ${lab(v)}</title></line>`;if(!narrow)g+=`<text transform="translate(${X(v)+3},${TOP-4}) rotate(-45)" style="font-size:10.5px">${esc(bshort(b.cid))}</text>`});
+  if(tgv>=x0&&tgv<=x1)g+=`<line x1="${X(tgv)}" x2="${X(tgv)}" y1="${TOP}" y2="${ax}" stroke="var(--good)" stroke-width="2" stroke-dasharray="2 3"/><text x="${X(tgv)+4}" y="${ax-6}" style="fill:var(--good)">target</text>`;
+  pts.forEach(([l,v,col],i)=>{const y=TOP+26+i*((ax-TOP-40)/3),out=v>x1||v<x0,right=v>x1-(x1-x0)*.35;g+=`<circle cx="${X(v)}" cy="${y}" r="7" fill="var(${col})" stroke="var(--surface)" stroke-width="2"/><text x="${X(v)+(right?-12:12)}" y="${y+4}" text-anchor="${right?'end':'start'}" style="fill:var(--ink)">${esc(l)} ${out?'('+lab(v)+') '+(v>x1?'→':'←'):lab(v)}</text>`});
+  g+=`<line x1="${L}" x2="${W-R}" y1="${ax}" y2="${ax}" stroke="var(--line)"/>`;ticks(x0,x1,narrow?4:7).forEach(t=>g+=`<text x="${X(t)}" y="${ax+16}" text-anchor="middle">${isV?fmt(t):+t.toFixed(2)}</text>`);
+  g+=`<text x="${(L+W-R)/2}" y="${ax+34}" text-anchor="middle" style="fill:var(--ink)">${esc(axLabel(cat))}</text>`;
+  if(isV&&!st.allb){const n=BL.filter(b=>b.value<x0||b.value>x1).length;if(n)g+=`<text x="${W-R}" y="${ax+50}" text-anchor="end" style="font-size:11px">${n} baseline${n>1?'s':''} outside this view (tick “show every baseline”)</text>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.style.height=Hh+'px';svg.innerHTML=g}
+
+/* ---------- 4: modules ---------- */
+const MODCOL=['--m1','--m2','--m3','--m4','--m5','--m6','--m7','--m8','--m9'];
+async function render4(){const sc=st.sc;const f=fnOf(st.fn),c=st.cat;$('t4').textContent=`${f.id} ${f.base} · ${f.use} · ${cap(c)}`;
+  if(!S[sc].mods){$('mods').innerHTML='<div class="loading">Loading the 2b module table…</div>';try{await loadMods(sc)}catch(e){$('mods').innerHTML=`<div class="note">Could not read the module table: ${esc(e.message)}. It is git-ignored; run 2b to make it.</div>`;return}if(sc!==st.sc)return}
+  const MO=S[sc].modOrder.filter(m=>m!=='D'&&!m.startsWith('stored'));
+  const raws=sysOf(f.id).map(x=>({cid:cidOf(x),name:'RAW '+SYSH[x]+', '+variant(),raw:1}));
+  const bs=basesOf(f.id).map(b=>({cid:b,name:bname(b)})).sort((a,b)=>V(get(f.id,a.cid,c))-V(get(f.id,b.cid,c)));
+  const P=raws.concat(bs).map(p=>({...p,u:get(f.id,p.cid,c),m:S[sc].mods.get(f.id+'|'+p.cid+'|'+c)||{}}));
+  let lo=0,hi=0;P.forEach(p=>{let pos=0,neg=0;MO.forEach(m=>{const v=p.m[m]||0;v>0?pos+=v:neg+=v});p.pos=pos;p.neg=neg;lo=Math.min(lo,neg);hi=Math.max(hi,pos)});
+  const X=v=>(v-lo)/((hi-lo)||1)*100,cc=c===CC;
+  $('mods').innerHTML=`<div class="mr hd"><span>Product</span><span>A–C by module (${esc(unit(c))} per FU)</span><span class="v">A–C</span><span class="v">D</span><span class="v">${cc?'stored C':''}</span><span class="v">net</span></div>`+P.map(p=>{let pos=0,neg=0,seg='';
+    MO.forEach((m,i)=>{const v=p.m[m]||0;if(!v)return;const t=`${m}: ${fmt(v)}`;if(v>0){seg+=`<i title="${esc(t)}" style="left:${X(pos)}%;width:${X(pos+v)-X(pos)}%;background:var(${MODCOL[i%9]})"></i>`;pos+=v}else{seg+=`<i title="${esc(t)}" style="left:${X(neg+v)}%;width:${X(neg)-X(neg+v)}%;background:var(${MODCOL[i%9]});opacity:.65"></i>`;neg+=v}});
+    return `<div class="mr${p.raw?' raw':''}"><span><i class="sw" style="background:var(${p.raw?'--raw':isBio(p.cid)?'--bio':'--fos'});${p.raw?'border-radius:2px':''}"></i>${esc(p.name)}</span><span class="mt">${seg}<span class="z" style="left:${X(0)}%"></span></span>
+      <span class="v">${fmt(p.u?.ac)}</span><span class="v">${fmt(p.u?.D)}</span><span class="v">${cc?fmt(p.u?.stored):''}</span><span class="v">${fmt(p.u?.net)}</span></div>`}).join('');
+  $('mlg').innerHTML=MO.map((m,i)=>`<span><i style="background:var(${MODCOL[i%9]})"></i>${esc(m)}</span>`).join('')+'<span>Faded = negative contribution.</span>'}
+
+/* ---------- 0 (function screen), 5a, 5c ---------- */
+function render5(){const c=st.cat;
+  let h=`<thead><tr><th class="l">Function variant</th>${SYS.map(s=>`<th>${esc(s[2])}</th>`).join('')}<th class="l">best baseline</th></tr></thead><tbody>`;
+  FNS().forEach(f=>{let best='';h+=`<tr><td class="l"><b>${esc(f.id)}</b> ${esc(f.base)} <span class="muted">${esc(f.use)}</span></td>`+SYS.map(([s])=>{if(!sysOf(f.id).includes(s))return `<td><span class="c na">—</span></td>`;
+      const r=get(f.id,cidOf(s),CC),x=r?.share;best=r?.best||best;if(isNaN(x))return `<td><span class="c na">–</span></td>`;const a=Math.round(6+x*90);
+      return `<td><button class="c${f.id===st.fn&&s===st.sys?' on':''}" data-fn="${f.id}" data-s="${s}" style="background:color-mix(in srgb,var(--raw) ${a}%,var(--sunk));${a>62?'color:var(--surface)':''}" title="beats ${esc(bname(r.best))} in ${pct(x)} of the draws">${pct(x)}</button></td>`}).join('')+`<td class="l muted">${esc(best?bshort(best):'')}</td></tr>`});
+  $('ov').innerHTML=h+'</tbody>';$('ov').querySelectorAll('button.c').forEach(b=>b.onclick=()=>select(b.dataset.fn,b.dataset.s));
+  const MK=s=>`<i class="lgm" style="${s==='biopol'?'transform:rotate(45deg) scale(.85)':s==='cfw'?'clip-path:polygon(50% 0,100% 100%,0 100%)':s==='knit'?'border-radius:50%':''}"></i>`;
+  $('s5lg').innerHTML=SYS.map(([k,,l])=>`<span>${MK(k)}${esc(l)}</span>`).join('')+`<span><i class="lgm" style="background:color-mix(in srgb,var(--raw) 45%,var(--surface))"></i>scaled-up</span>`+`<span><i class="sw" style="background:var(--bio)"></i>bio-based baseline</span><span><i class="sw" style="background:var(--fos);border-radius:2px"></i>conventional baseline</span>`;
+  $('s5unit').textContent=`${unit(c)} per FU, ${c}, ${st.basis==='net'?'net':'A–C'}`;
+  $('rows').innerHTML=FNS().map(f=>{const B=basesOf(f.id).map(b=>[b,get(f.id,b,c)]).filter(x=>x[1]&&!isNaN(V(x[1]))),R=sysOf(f.id).map(x=>[x,get(f.id,cidOf(x,'today'),c)]).filter(x=>x[1]&&!isNaN(V(x[1]))),RU=sysOf(f.id).map(x=>[x,get(f.id,cidOf(x,'2050'),c)]).filter(x=>x[1]&&!isNaN(V(x[1])));
+    const vals=B.map(b=>V(b[1])).concat(R.concat(RU).map(([,r])=>V(r)));let mn=Math.min(...vals),mx=Math.max(...vals);const pad=(mx-mn)*.06||Math.abs(mx)*.1||1;mn-=pad;mx+=pad;
+    const X=v=>(v-mn)/(mx-mn)*100,bestB=B.length?B.reduce((a,b)=>V(b[1])<V(a[1])?b:a):null,Y=[9,25,41,57];   /* lanes: conventional, bio-based, RAW prototype, RAW scaled-up */
+    const dot=([b,o],y)=>`<i class="dot ${isBio(b)?'bio':'fos'}${b===bestB?.[0]?' best':''}" style="left:${X(V(o))}%;top:${y}px" title="${esc(bname(b))}: ${fmt(V(o))}"></i>`;
+    const dots=B.filter(([b])=>!isBio(b)).map(x=>dot(x,Y[0])).join('')+B.filter(([b])=>isBio(b)).map(x=>dot(x,Y[1])).join('');
+    const raws=R.map(([x,r])=>`<i class="mk ${x}" style="left:${X(V(r))}%;top:${Y[2]}px" title="${esc(SYSN[x])}, prototype: ${fmt(V(r))}"></i>`).join('')
+      +RU.map(([x,r])=>`<i class="mk ${x}" style="left:${X(V(r))}%;top:${Y[3]}px;background:color-mix(in srgb,var(--raw) 45%,var(--surface))" title="${esc(SYSN[x])}, scaled-up: ${fmt(V(r))}"></i>`).join('');
+    const sh=sysOf(f.id).map(x=>[x,get(f.id,cidOf(x,'today'),c),get(f.id,cidOf(x,'2050'),c)]),open=st.fdOpen&&f.id===st.fn;
+    return `<div class="srow${f.id===st.fn?' on':''}${open?' open':''}" tabindex="0" role="button" aria-expanded="${open}" data-fn="${f.id}"><div class="nm"><b>${esc(f.id)} ${esc(f.base)} <span class="caret">${open?'▾':'▸'}</span></b><small class="muted">${esc(f.use)} · ${esc(f.fu)}</small></div>
+      <div class="lanes"><div class="ln"><span style="top:${Y[0]}px">conv.</span><span style="top:${Y[1]}px">bio</span><span style="top:${Y[2]}px">RAW</span><span style="top:${Y[3]}px">scaled</span></div>
+      <div class="strip" style="height:72px">${Y.map(y=>`<div class="ax0" style="top:${y}px"></div>`).join('')}${mn<0&&mx>0?`<span class="zero" style="left:${X(0)}%"></span>`:''}${dots}${raws}<span class="tick" style="left:0">${fmt(mn)}</span><span class="tick" style="right:0">${fmt(mx)}</span></div></div>
+      <div class="sc">${sh.map(([x,r,u])=>`<span>${MK(x)}${esc(SYSH[x])} ${isNaN(r?.share)?'–':pct(r.share)} · ${isNaN(u?.share)?'–':pct(u.share)}</span>`).join('')}<small class="muted">prototype · scaled-up; ${esc(c)}, net, vs ${esc(sh[0]?.[1]?.best?bshort(sh[0][1].best):'')}</small></div></div>${open?'<div class="fd" id="fd"></div>':''}`}).join('');
+  $('rows').querySelectorAll('.srow').forEach(r=>{const go=()=>{const y0=r.getBoundingClientRect().top,fn=r.dataset.fn;
+      st.fdOpen=!(st.fdOpen&&st.fn===fn);select(fn);                     // a second click on the open row closes it
+      const n=$('rows').querySelector(`.srow[data-fn="${fn}"]`);if(n)window.scrollBy(0,n.getBoundingClientRect().top-y0)};   // keep the clicked row where it was
+    r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  renderFD();
+  $('t5c').textContent=`${c}, ${variant()} (${st.sc})`;
+  let k=`<thead><tr><th class="l">Function variant</th>${SYS.map(x=>`<th>${esc(x[2])}</th>`).join('')}<th class="l">Best fit</th></tr></thead><tbody>`;
+  FNS().forEach(f=>{const rk=sysOf(f.id).map(x=>[x,rrank(f.id,x,c)]).filter(x=>!isNaN(x[1]));const best=rk.reduce((a,b)=>b[1]<a[1]?b:a,rk[0]||['',NaN]);
+    k+=`<tr><td class="l"><b>${esc(f.id)}</b> ${esc(f.base)} <span class="muted">${esc(f.use)}</span></td>`+SYS.map(([x])=>{const e=rk.find(q=>q[0]===x);if(!e)return `<td><span class="c na">—</span></td>`;
+      const t=Math.max(0,Math.min(1,e[1])),a=Math.round(6+(1-t)*90);return `<td><button class="c${x===best[0]&&rk.length>1?' on':''}" data-fn="${f.id}" data-s="${x}" style="background:color-mix(in srgb,var(--raw) ${a}%,var(--sunk));${a>62?'color:var(--surface)':''}">${fr(e[1])}</button></td>`}).join('')+
+      `<td class="l">${rk.length>1?esc(SYSH[best[0]]):'<span class="muted">only '+esc(SYSH[best[0]]||'')+'</span>'}</td></tr>`});
+  $('fit').innerHTML=k+'</tbody>';$('fit').querySelectorAll('button.c').forEach(b=>b.onclick=()=>select(b.dataset.fn,b.dataset.s))}
+
+/* ---------- 0, detail: every candidate of the selected function, deterministic value and 95 % interval ---------- */
+/* axis range for values with 95 % intervals: the intervals widen it, but at most to twice the spread of the deterministic
+   values beyond them (some categories have broken background distributions with intervals of 1e8 × the value) */
+function axisRange(det,ints){const d=det.filter(isFinite),lo0=Math.min(...d),hi0=Math.max(...d),span=(hi0-lo0)||Math.abs(hi0)||1;
+  const L=lo0-2*span,H=hi0+2*span,iv=ints.filter(isFinite);const mn=Math.max(L,Math.min(lo0,...iv)),mx=Math.min(H,Math.max(hi0,...iv));
+  return {mn,mx,clipped:iv.some(v=>v<L||v>H)}}
+const clampX=x=>Math.max(0,Math.min(100,x));
+function niceTicks(a,b,n=5){if(!(b>a))return [a];const raw=(b-a)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),st_=[1,2,5,10].map(m=>m*p).find(s=>s>=raw)||10*p;
+  const out=[];for(let v=Math.ceil(a/st_)*st_;v<=b+st_*1e-9;v+=st_)out.push(Math.abs(v)<st_*1e-9?0:v);return out}
+function renderFD(){const el=$('fd'),f=fnOf(st.fn),c=st.cat,net=st.basis==='net';
+  if(!el)return;                                    // closed: no row is open
+  if(!f||!S[st.sc].base[f.id]){el.innerHTML='';return}
+  const lo_=o=>isNaN(VLo(o))?V(o):VLo(o),hi_=o=>isNaN(VHi(o))?V(o):VHi(o);
+  const items=basesOf(f.id).map(b=>({cid:b,o:get(f.id,b,c),name:bname(b),kind:isBio(b)?'bio':'fos'}))
+    .concat(sysOf(f.id).flatMap(x=>[['prototype','today'],['scaled-up','2050']].map(([v,k])=>{const cid=cidOf(x,k);return {cid,o:get(f.id,cid,c),name:`RAW ${SYSH[x]}, ${v}`,sys:x,v}})))
+    .filter(i=>i.o&&!isNaN(V(i.o))).sort((a,b)=>V(a.o)-V(b.o));
+  if(!items.length){el.innerHTML=`<p class="muted">No values for ${esc(f.id)} in ${esc(c)}.</p>`;return}
+  const B=items.filter(i=>!i.sys),bestB=B.length?B.reduce((a,b)=>V(b.o)<V(a.o)?b:a):null;
+  const AR=axisRange(items.map(i=>V(i.o)).concat([0]),items.flatMap(i=>[lo_(i.o),hi_(i.o)]));
+  const mn=AR.mn,mx=AR.mx,amax=Math.max(Math.abs(mn),Math.abs(mx))||1;
+  const nz=items.map(i=>Math.abs(V(i.o))).filter(a=>a>0),C=Math.max((nz.length?Math.max(...nz):amax)*1e-4,(nz.length?Math.min(...nz):amax)/2);   // from the deterministic values, so that a wild interval does not set it
+  const T=v=>st.fdLog?Math.sign(v)*Math.log10(1+Math.abs(v)/C):v;
+  let t0=T(mn),t1=T(mx);const pad=(t1-t0)*.03||1;t0-=pad;t1+=pad;
+  const X=v=>(T(v)-t0)/(t1-t0)*100;
+  let ticks;
+  if(st.fdLog){ticks=[0];for(let k=Math.ceil(Math.log10(C));k<=Math.floor(Math.log10(amax));k++){const p=Math.pow(10,k);if(p<=mx)ticks.push(p);if(-p>=mn)ticks.push(-p)}
+    ticks.sort((a,b)=>a-b);while(ticks.length>9)ticks=ticks.filter((_,i)=>i%2===0||ticks[i]===0)}
+  else ticks=niceTicks(mn,mx,6);
+  const grid=ticks.map(v=>`<i class="${v===0?'z':'grid'}" style="left:${X(v)}%"></i>`).join('');
+  const rows=items.map(i=>{const v=V(i.o),l=lo_(i.o),h=hi_(i.o),raw=!!i.sys;
+    const col=raw?(i.v==='prototype'?'var(--raw)':'color-mix(in srgb,var(--raw) 45%,var(--surface))'):(i.kind==='bio'?'var(--bio)':'var(--fos)');
+    const mark=raw?`<i class="mk ${i.sys}" style="left:${X(v)}%;background:${col}"></i>`:`<i class="dot ${i.kind}${i===bestB?' best':''}" style="left:${X(v)}%"></i>`;
+    const share=raw?(net?(isNaN(i.o.share)?'–':`beats ${esc(bshort(i.o.best))} in <b>${pct(i.o.share)}</b> of the draws`):'<span class="muted">share: net only</span>'):(i===bestB?'<span class="muted">best baseline</span>':'');
+    return `<div class="fdr${raw?' raw':''}"><span class="fdn" title="${esc(i.name)}">${esc(raw?i.name:bshort(i.cid))}</span>
+      <div class="fds">${grid}<i class="fdi" style="left:${clampX(X(l))}%;width:${Math.max(.3,clampX(X(h))-clampX(X(l)))}%;background:${col}"></i>${mark}</div>
+      <span class="fdv" title="95 % interval of the paired draws">${fmt(v)} <small>(${fmt(l)} to ${fmt(h)})</small></span><span class="fdb">${share}</span></div>`}).join('');
+  const axis=`<div class="fdax"><span></span><div class="fds">${ticks.map(v=>`<span class="tk" style="left:${X(v)}%">${fmt(v)}</span>`).join('')}</div><span class="muted" style="font-size:11.5px">value (95 % interval)</span><span class="muted" style="font-size:11.5px">RAW vs best baseline, paired</span></div>`;
+  el.innerHTML=`<div class="fdtop"><div><h3>${esc(f.id)} ${esc(f.base)} · ${esc(f.use)}</h3>
+      <div class="muted" style="font-size:12.5px">${esc(f.fu)} · ${esc(cap(c))}, ${net?'net (A–C + D + stored C)':'A–C only'} · ${esc(unit(c))} per FU · background ${esc(st.sc)}</div></div>
+      <span class="seg" id="fdax"><button data-v="lin" aria-pressed="${!st.fdLog}">Linear</button><button data-v="log" aria-pressed="${st.fdLog}">Symmetric log</button></span></div>
+    <p class="muted" style="font-size:12.5px;margin:8px 0">Every candidate that passes this function, best at the top. Dot or marker = deterministic value; line = 95 % interval of the paired Monte Carlo draws (step 3c); ringed dot = best baseline. In every draw all candidates share the same background, so two intervals can overlap while one candidate still wins in nearly every draw, or look apart while the order swaps in some. The last column is that paired comparison: the share of draws in which the RAW variant's net is lower than the best baseline's.</p>
+    ${AR.clipped?`<div class="note" style="margin:0 0 8px">Some 95 % intervals in this category reach far beyond every deterministic value (up to ${fmt(Math.max(...items.map(i=>Math.abs(hi_(i.o)))))}); they are cut at the edge of the axis. This points to broken distributions in the background draws of step 3b for this category, not to real uncertainty: read the paired shares and intervals here with caution.</div>`:''}
+    ${rows}${axis}
+    <div class="lgd" style="margin-top:8px"><span><i class="lgm"></i>RAW prototype</span><span><i class="lgm" style="background:color-mix(in srgb,var(--raw) 45%,var(--surface))"></i>RAW scaled-up</span><span><i class="sw" style="background:var(--bio)"></i>bio-based baseline</span><span><i class="sw" style="background:var(--fos);border-radius:2px"></i>conventional baseline</span>${st.fdLog?`<span>symmetric log: linear within ±${fmt(C)}, logarithmic beyond</span>`:''}</div>`;
+  el.querySelectorAll('#fdax button').forEach(b=>b.onclick=()=>{st.fdLog=b.dataset.v==='log';renderFD()})}
+
+function renderFiles(){const rows=Object.entries(META).map(([p,m])=>`<div><code>${esc(p)}</code> · ${m.size?(m.size/1e6).toFixed(1)+' MB':''}${m.modified?' · modified '+esc(new Date(m.modified).toLocaleString()):''}</div>`).join('');
+  const el=$('files');if(el)el.innerHTML=rows+'<div style="margin-top:6px">Paths are relative to the repository root. Larger files load when their section first needs them.</div>'}
+
+function all(){renderBar();render1();render2();render3a();render3b();render4();render5()}
+async function setScenario(sc){st.sc=sc;await loadUnc(sc);if(!sysOf(st.fn).includes(st.sys))st.sys=sysOf(st.fn)[0];all()}
+$('cat').onchange=e=>{st.cat=e.target.value;all()};
+$('subs').onchange=e=>{st.subs=e.target.checked;render1();render2()};
+document.querySelectorAll('#scen button').forEach(b=>b.onclick=()=>setScenario(b.dataset.v));
+document.querySelectorAll('#basis button').forEach(b=>b.onclick=()=>{st.basis=b.dataset.v;all()});
+document.querySelectorAll('#bmode button').forEach(b=>b.onclick=()=>{st.bm=b.dataset.v;renderBar();render2()});
+$('fn3').onchange=e=>select(e.target.value);
+$('sy3').onchange=e=>select(null,e.target.value);
+$('sy3b').onchange=e=>pickSys(e.target.value);
+$('cat3b').onchange=e=>{st.cat=e.target.value;all()};
+$('lev3b').onchange=e=>{st.lever=e.target.value;render3b()};
+$('tgt').onchange=()=>render3b();
+$('cat3a').onchange=e=>{st.cat=e.target.value;all()};
+const syncAx=()=>{document.querySelectorAll('.axsel').forEach(x=>x.value=st.ax);document.querySelectorAll('.allb').forEach(x=>x.hidden=st.ax!=='value');document.querySelectorAll('.allbx').forEach(x=>x.checked=st.allb)};
+document.querySelectorAll('.axsel').forEach(x=>x.onchange=e=>{st.ax=e.target.value;syncAx();render3a();render3b()});
+document.querySelectorAll('.allbx').forEach(x=>x.onchange=e=>{st.allb=e.target.checked;syncAx();render3a();render3b()});
+syncAx();
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(S[st.sc]?.U){render3a();render3b()}},150)}).observe(document.querySelector('.wrap'));
+
+(async()=>{try{if(location.protocol==='file:')throw new Error('file');await loadStatic();await loadUnc('today');all()}
+  catch(e){$('fatal').innerHTML=`<div class="err">${e.message==='file'?'This page reads the model’s CSV files, which browsers block when a page is opened straight from disk.':'Could not read the result files: '+esc(e.message)+'.'}<br>Open it through a web server, e.g. at <code>https://tanyatsui.github.io/material-function-explorer/</code>, or locally with <code>python -m http.server</code> in this folder.</div>`;console.error(e)}})();
+}
+</script>
+</body></html>
